@@ -1,0 +1,33 @@
+---
+- name: Configure mount credentials
+  ansible.builtin.template:
+    src: credentials.j2
+    dest: "{{ _mount_credentials_file }}"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  when:
+    - item.username is defined
+    - item.state | default('mounted') != 'absent'
+
+- name: Configure filesystem mount
+  ansible.posix.mount:
+    path: "{{ item.path }}"
+    src: "{{ item.src | default(omit) }}"
+    fstype: "{{ item.fstype | default(omit) }}"
+    opts: "{{ _mount_opts if _mount_opts else omit }}"
+    state: "{{ item.state | default('mounted') }}"
+  vars:
+    _mount_opts: >-
+      {{ (([item.opts] if item.opts is defined else [])
+        + (['credentials=' ~ _mount_credentials_file] if item.username is defined else []))
+        | join(',') }}
+
+- name: Remove mount credentials
+  ansible.builtin.file:
+    path: "{{ _mount_credentials_file }}"
+    state: absent
+  when:
+    - item.username is defined
+    - item.state | default('mounted') == 'absent'

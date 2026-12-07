@@ -5,20 +5,13 @@ argument_specs:
     description: Manage mounts on linux systems.
     short_description: mount
     options:
-      mount:
+      mount_filesystems:
         type: list
         elements: dict
         required: false
-        description: List of filesystems mounts to manage.
+        default: []
+        description: List of filesystem mounts to manage.
         options:
-          fstype:
-            type: str
-            required: false
-            description: Filesystem type.
-          opts:
-            type: str
-            required: false
-            description: Mount options.
           path:
             type: str
             required: true
@@ -27,7 +20,38 @@ argument_specs:
             type: str
             required: false
             description: Device (or NFS volume, or something else) to be mounted on path.
+          fstype:
+            type: str
+            required: false
+            description: Filesystem type.
+          opts:
+            type: str
+            required: false
+            description: Mount options.
           state:
             type: str
             default: mounted
+            choices:
+              - absent
+              - mounted
+              - present
+              - remounted
+              - unmounted
             description: Mount state.
+          username:
+            type: str
+            required: false
+            description: Username for the mount (e.g. cifs).
+          password:
+            type: str
+            required: false
+            no_log: true
+            description: Password for the mount (e.g. cifs).
+          domain:
+            type: str
+            required: false
+            description: Domain for the mount (e.g. cifs).
+        required_together:
+          - [username, password]
+        required_by:
+          domain: username

@@ -1,5 +1,5 @@
 ---
-_mount_packages:
+_mount_packages_map:
   default: []
   Debian:
     - cifs-utils
@@ -7,6 +7,11 @@ _mount_packages:
   RedHat:
     - cifs-utils
     - nfs-utils
-mount_packages: >-
-  {{ _mount_packages[ansible_facts.os_family] | default(_mount_packages['default']) }}
 
+_mount_packages: >-
+  {{ _mount_packages_map[ansible_facts.distribution ~ '-' ~ ansible_facts.distribution_major_version]
+    | default(_mount_packages_map[ansible_facts.distribution])
+    | default(_mount_packages_map[ansible_facts.os_family])
+    | default(_mount_packages_map.default) }}
+
+_mount_credentials_dir: /etc/samba/credentials

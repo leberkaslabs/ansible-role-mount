@@ -27,7 +27,7 @@
           - 20M
           - "{{ item.src }}"
         creates: "{{ item.src }}"
-      loop: "{{ mount }}"
+      loop: "{{ mount_filesystems | selectattr('fstype', 'equalto', 'ext4') }}"
       loop_control:
         label: "{{ item.src }}"
 
@@ -36,6 +36,6 @@
         fstype: "{{ item.fstype }}"
         device: "{{ item.src }}"
         state: present
-      loop: "{{ mount }}"
+      loop: "{{ mount_filesystems | selectattr('fstype', 'equalto', 'ext4') }}"
       loop_control:
         label: "{{ item.src }}"

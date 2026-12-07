@@ -1,8 +1,5 @@
 ---
-# List of filesystems mounts to manage.
-# Each entry defiens a mount point and its backing device.
-# Optional keys include fstype, opts and state.
-mount:
+mount_filesystems:
   - path: /molecule_1
     src: /dev/molecule_1
     fstype: ext4
@@ -10,3 +7,14 @@ mount:
   - path: /molecule_2
     src: /dev/molecule_2
     fstype: ext4
+    opts: noatime
+
+  # Only written to fstab: there is no SMB server in the test container.
+  - path: /mnt/molecule_cifs
+    src: //fileserver.example.com/molecule
+    fstype: cifs
+    opts: vers=3.0
+    state: present
+    username: molecule
+    password: secret
+    domain: EXAMPLE
